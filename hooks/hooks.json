@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '${CLAUDE_PLUGIN_ROOT}/hooks/scripts/block-dangerous-bash.sh'"
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/block-dangerous-bash.sh\""
           }
         ]
       },
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash '${CLAUDE_PLUGIN_ROOT}/hooks/scripts/block-dangerous-write.sh'"
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/block-dangerous-write.sh\""
           }
         ]
       }
