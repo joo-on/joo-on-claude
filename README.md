@@ -95,6 +95,12 @@ Two hooks are registered automatically when the plugin is installed, both on `Pr
 | `block-dangerous-bash.sh`    | `PreToolUse` / `Bash`         | Blocks destructive or credential-leaking commands such as `rm -rf`, `curl \| sh`, `chmod 777`, `git push --force` / `--mirror` |
 | `block-dangerous-write.sh`   | `PreToolUse` / `Write\|Edit`  | Validates file writes via a three-tier policy (see below) |
 
+### When a hook itself fails
+
+Both hooks set `"onFailure": "block"`, so if one cannot start, times out, or exits with anything other than 0 or 2, the tool call is blocked instead of going through unchecked. This requires Claude Code 2.1.295 or later.
+
+If a hook breaks, Claude's `Bash` or `Write`/`Edit` calls (whichever that hook guards) stay blocked until it is fixed. To recover, run `claude plugin disable joo-on-claude@joo-on-claude` in your own terminal, restart Claude Code, and re-enable the plugin after fixing it. While it is disabled, neither hook protects you.
+
 ### Write hook — three-tier policy
 
 - **Tier 1 — always blocked (cannot be overridden):** `.env*`, `credentials/secret/token/password/apikey.*`, `~/.ssh/id_*`, `~/.ssh/authorized_keys`, `~/.ssh/known_hosts`, `~/.aws/credentials`, `~/.gcloud/`, `~/.kube/config`, `~/.gnupg/`
