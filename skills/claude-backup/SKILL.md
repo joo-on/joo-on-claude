@@ -1,6 +1,6 @@
 ---
 name: claude-backup
-description: Back up and restore the user-authored parts of ~/.claude — global CLAUDE.md, settings.json (hooks live there too), user-level commands/skills/subagents, HUD scripts, and installed plugin manifests plus marketplace clones. Snapshots are timestamped under ~/.claude-backup/, a sibling of ~/.claude/ so they survive a reinstall that deletes it. Restore is dry-run by default and additive — it never deletes work added since the snapshot. Trigger on "claude backup", "backup claude", "backup my claude config", "snapshot claude", "restore claude", "claude 백업", "클로드 백업", "claude 복구", "claude 복원", "설정 백업", "글로벌 설정 백업", "내 claude 설정 저장", "claude 설정 복원", "plugin 백업", "설치된 플러그인 백업", "백업으로 되돌려", "이전 백업으로 복원", "원래 상태로 되돌려", "backup ~/.claude", "restore my plugins", "migrate claude to another machine". Also trigger when the user is about to do something risky to their global Claude config (a big settings edit, a plugin overhaul, reinstalling Claude Code) and wants a checkpoint first, or when they mention losing plugins and wanting the previous state back. Do NOT trigger for project-level backups, git stashes, or generic "backup my repo" — this skill is specifically for the ~/.claude user directory.
+description: Back up and restore the user-authored parts of ~/.claude — global CLAUDE.md, settings.json (hooks live there too), user-level commands/skills/subagents, HUD scripts, installed plugin manifests plus marketplace clones, and each project's auto memory (projects/*/memory/). Snapshots are timestamped under ~/.claude-backup/, a sibling of ~/.claude/ so they survive a reinstall that deletes it. Restore is dry-run by default and additive — it never deletes work added since the snapshot. Trigger on "claude backup", "backup claude", "backup my claude config", "snapshot claude", "restore claude", "claude 백업", "클로드 백업", "claude 복구", "claude 복원", "설정 백업", "글로벌 설정 백업", "내 claude 설정 저장", "claude 설정 복원", "plugin 백업", "설치된 플러그인 백업", "백업으로 되돌려", "이전 백업으로 복원", "원래 상태로 되돌려", "backup ~/.claude", "restore my plugins", "migrate claude to another machine". Also trigger when the user is about to do something risky to their global Claude config (a big settings edit, a plugin overhaul, reinstalling Claude Code) and wants a checkpoint first, or when they mention losing plugins and wanting the previous state back. Do NOT trigger for project-level backups, git stashes, or generic "backup my repo" — this skill is specifically for the ~/.claude user directory.
 argument-hint: "[backup|list|restore] [--apply] [--backup PATH]"
 allowed-tools: Read, Bash(bash:*), Bash(ls:*), Bash(du:*)
 model: opus
@@ -26,6 +26,10 @@ model: opus
     5. `scripts/list-backups.sh` header comment said the snapshots live under
        ~/.claude/backups/ while the code reads ~/.claude-backup/. Fixed to
        match the code.
+    6. `scripts/backup.sh` also copies `projects/*/memory/` (per-project
+       auto memory). Upstream excludes all of `projects/` as session state,
+       which silently dropped auto memory along with the transcripts beside
+       it. Covered by `tests/test-backup-memory.sh` (new, not from upstream).
 
   Intentionally preserved:
     - The strict allowlist. A deny-list would silently start shipping
@@ -105,6 +109,8 @@ Each backup mirrors the `~/.claude/` layout under a `dotclaude/` subfolder, so r
     ├── hud/                    # HUD scripts (statusline.mjs); .cache.json excluded
     ├── teams/
     ├── .omc/
+    ├── projects/
+    │   └── <project>/memory/   # per-project auto memory only — transcripts excluded
     └── plugins/
         ├── installed_plugins.json
         ├── known_marketplaces.json
@@ -116,7 +122,7 @@ Each backup mirrors the `~/.claude/` layout under a `dotclaude/` subfolder, so r
 
 Anything regenerable, session-scoped, or not user-authored. Restoring these would be wasteful (caches rebuild), stale (session state), or a security risk (bot tokens):
 
-- **Session / runtime:** `projects/`, `sessions/`, `session-env/`, `shell-snapshots/`, `file-history/`, `transcripts/`, `tasks/`, `history.jsonl`, `.session-stats.json`, `security_warnings_state_*.json`, `ide/`, `chrome/`
+- **Session / runtime:** `projects/` (transcripts — each project's `memory/` is the one exception, backed up above), `sessions/`, `session-env/`, `shell-snapshots/`, `file-history/`, `transcripts/`, `tasks/`, `history.jsonl`, `.session-stats.json`, `security_warnings_state_*.json`, `ide/`, `chrome/`
 - **Caches:** `cache/`, `paste-cache/`, `plugins/cache/`, `plugins/install-counts-cache.json`, plus any `cache/`, `node_modules/`, `__pycache__/`, `*.log`, `.DS_Store`, `.cache.json` inside copied dirs
 - **Plugin-generated data:** `plugins/data/`, `plugins/oh-my-claudecode/`
 - **Secrets:** `channels/` (Discord/Telegram bot tokens) — re-run the relevant configure skill after restoring on a new machine

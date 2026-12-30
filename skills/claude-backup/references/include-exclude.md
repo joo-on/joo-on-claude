@@ -50,10 +50,16 @@ A path is **excluded** if any of the following hold:
 | `plugins/blocklist.json` | Plugin blocklist. |
 | `plugins/marketplaces/` | Full marketplace clones (fat). Keeps `.git/` so the restored clones remain functional git repos. Excludes `temp_*` (install cruft) and any `cache/`, `node_modules/`, `__pycache__/` inside. |
 
+## Included — under `projects/`
+
+| Path | Why |
+|---|---|
+| `projects/<project>/memory/` | Per-project auto memory (`MEMORY.md` index plus one file per memory). User knowledge built up from corrections — expensive to rebuild, and only a few KB. Copied folder by folder, so the transcripts beside it stay out. |
+
 ## Excluded, grouped by reason
 
 **Session / runtime** — tied to one conversation, meaningless after:
-- `projects/` (can be hundreds of MB of transcripts)
+- `projects/` — everything except `*/memory/` (can be hundreds of MB of transcripts)
 - `sessions/`, `session-env/`, `shell-snapshots/`, `file-history/`
 - `transcripts/`, `tasks/`, `history.jsonl`, `.session-stats.json`
 - `security_warnings_state_*.json`

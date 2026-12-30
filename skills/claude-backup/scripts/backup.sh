@@ -102,6 +102,14 @@ for d in "${DIRS[@]}"; do copy_dir "$d"; done
 
 for f in "${PLUGIN_FILES[@]}"; do copy_file "plugins/$f"; done
 
+# projects/<project>/memory/ — per-project auto memory: user knowledge that is
+# expensive to rebuild. The rest of projects/ (transcripts, often hundreds of
+# MB) stays excluded as session state.
+for mem in "$SOURCE"/projects/*/memory; do
+  [[ -d "$mem" ]] || continue
+  copy_dir "${mem#"$SOURCE"/}"
+done
+
 # plugins/marketplaces/ — fat copy, but drop temp_* and caches.
 if [[ -d "$SOURCE/plugins/marketplaces" ]]; then
   mkdir -p "$MIRROR/plugins/marketplaces"
@@ -116,7 +124,8 @@ fi
 echo >> "$LOG"
 echo "--- excluded by policy ---" >> "$LOG"
 cat >> "$LOG" <<'EOF'
-Session / runtime:   projects/, sessions/, session-env/, shell-snapshots/,
+Session / runtime:   projects/ (except */memory/), sessions/, session-env/,
+                     shell-snapshots/,
                      file-history/, transcripts/, tasks/, history.jsonl,
                      .session-stats.json, security_warnings_state_*.json,
                      ide/, chrome/
