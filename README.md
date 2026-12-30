@@ -6,9 +6,9 @@ Personal Claude Code plugin — HUD statusline and more.
 
 ### HUD (Statusline)
 
-A two-line statusline inspired by OMC. `setup` symlinks the script into `~/.claude/hud/`,
-so a plugin update applies to the HUD without reinstalling — run `hud remove` before
-uninstalling the plugin, or the link dangles.
+A two-line statusline inspired by OMC. `setup` puts a small launcher in
+`~/.claude/hud/` that finds the installed plugin on every run, so a plugin update
+applies to the HUD without reinstalling. Run `hud remove` before uninstalling the plugin.
 
 Three lines, one category each, so every number keeps a fixed position instead of
 sliding around as activity changes. Each stays in the 60-character range.
@@ -70,7 +70,7 @@ the agent timers only advance when a message lands.
 | Command | Description |
 |---------|-------------|
 | `/joo-on-claude:hud setup` | Install and configure the HUD |
-| `/joo-on-claude:hud status` | Show HUD status — link target, settings, Node version, script parse |
+| `/joo-on-claude:hud status` | Show HUD status — launcher, settings, Node version, render check |
 | `/joo-on-claude:hud remove` | Remove the HUD and restore the original statusline |
 
 ## Skills

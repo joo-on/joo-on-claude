@@ -2,7 +2,7 @@
 name: hud
 description: Install, configure, or remove the joo-on-claude HUD statusline — a two-line status bar showing path, branch, model, context-window usage, session cost, rate limit and clock on line 1, and the last tool, running agents with elapsed time, the last skill, and todo progress on line 2. Trigger on "hud setup", "install the hud", "statusline 설치", "HUD 설치", "상태줄 설정", "hud status", "HUD 상태", "hud remove", "HUD 제거", "상태줄 없애줘", or when the user asks why their statusline is blank or out of date. Do NOT trigger for editing settings.json in general — use the settings tooling for that.
 argument-hint: "[setup|status|remove]"
-allowed-tools: Read, Write, Edit, Bash(mkdir:*), Bash(ln:*), Bash(rm:*), Bash(ls:*), Bash(readlink:*), Bash(test:*), Bash(node:*), Bash(diff:*)
+allowed-tools: Read, Write, Edit, Bash(mkdir:*), Bash(cp:*), Bash(rm:*), Bash(ls:*), Bash(test:*), Bash(node:*), Bash(diff:*)
 model: opus
 ---
 
@@ -14,10 +14,10 @@ Read `$ARGUMENTS` to pick the operation. With no argument, default to `setup`.
 
 ## How the install works
 
-Setup **symlinks** the plugin's `statusline/statusline.mjs` into `~/.claude/hud/` rather than copying it. The trade-off is deliberate:
+Setup copies a small **launcher** (`statusline/launcher.mjs`) to `~/.claude/hud/statusline.mjs`. On every run the launcher reads `~/.claude/plugins/installed_plugins.json`, finds where the plugin is installed now, and loads the real `statusline/statusline.mjs` from there.
 
-- **Why a symlink:** a copy silently goes stale. Every plugin update would leave the installed statusline frozen at whatever version was current when you ran setup, with nothing reporting the drift. The link always resolves to the installed plugin, so updating the plugin updates the HUD.
-- **What it costs:** if the plugin is uninstalled or its cache directory is pruned, the link dangles and the statusline goes blank. Run `remove` before uninstalling the plugin, or re-run `setup` afterwards. `status` detects a dangling link explicitly.
+- **Why not a symlink or a copy of the HUD:** plugins install into a versioned directory (`.../joo-on-claude/0.15.0`). A link stays on the old version after an update and dangles once that directory is pruned; a copy never changes at all. The launcher follows updates without re-running `setup`.
+- **What it costs:** the launcher itself is a copy, so a change to `launcher.mjs` needs `setup` again. `status` detects that. If the plugin is uninstalled, the statusline shows a one-line "plugin not found" message until you run `remove`.
 
 ## `setup` (default)
 
@@ -25,15 +25,15 @@ Setup **symlinks** the plugin's `statusline/statusline.mjs` into `~/.claude/hud/
    ```bash
    mkdir -p ~/.claude/hud
    rm -f ~/.claude/hud/statusline.mjs ~/.claude/hud/.cache.json
-   ln -s "${CLAUDE_PLUGIN_ROOT}/statusline/statusline.mjs" ~/.claude/hud/statusline.mjs
+   cp "${CLAUDE_PLUGIN_ROOT}/statusline/launcher.mjs" ~/.claude/hud/statusline.mjs
    ```
-   `rm -f` clears both a stale copy from an older install and `.cache.json`, which older versions of the statusline wrote and current versions do not.
+   Keep the `rm -f`: versions before 0.15.1 installed a symlink here, and `cp` would write through it into the plugin. It also clears `.cache.json`, which older versions of the statusline wrote and current versions do not.
 
-2. **Verify the link resolves:**
+2. **Verify the launcher finds the HUD:**
    ```bash
-   test -e ~/.claude/hud/statusline.mjs && echo OK || echo BROKEN
+   echo '{"cwd":"'"$PWD"'"}' | node ~/.claude/hud/statusline.mjs
    ```
-   If this prints `BROKEN`, `${CLAUDE_PLUGIN_ROOT}` did not expand — report that instead of continuing, because the statusline would render blank.
+   This should print the path line. If it prints `HUD: plugin not found or failed to load`, or the copy failed, report the stderr output instead of continuing.
 
 3. **Point settings.json at it.** Read `~/.claude/settings.json` and set:
    ```json
@@ -65,26 +65,26 @@ Setup **symlinks** the plugin's `statusline/statusline.mjs` into `~/.claude/hud/
 
 Report four things:
 
-1. **Link** — `readlink ~/.claude/hud/statusline.mjs`
-   - a path into the plugin → `✅ linked`
-   - resolves to nothing (`test -e` fails) → `❌ broken link` and suggest re-running `setup`
-   - a regular file, not a link → `⚠️ copy (legacy)`; `diff` it against `${CLAUDE_PLUGIN_ROOT}/statusline/statusline.mjs` and report whether it is current, then suggest re-running `setup` to convert it to a link
+1. **Launcher** — `diff ~/.claude/hud/statusline.mjs "${CLAUDE_PLUGIN_ROOT}/statusline/launcher.mjs"`
+   - a symlink (`test -L`) → `⚠️ symlink (legacy)`; it does not follow plugin updates, so suggest re-running `setup`
+   - identical → `✅ current`
+   - different → `⚠️ outdated`; suggest re-running `setup`
    - missing → `❌ not installed`
 2. **Settings** — whether `statusLine.command` in `~/.claude/settings.json` is `node ~/.claude/hud/statusline.mjs`
 3. **Node** — `node --version`, flagged if below 18
-4. **Render check** — confirm the script parses:
+4. **Render check** — confirm the launcher finds and runs the HUD:
    ```bash
-   node --check ~/.claude/hud/statusline.mjs
+   echo '{"cwd":"'"$PWD"'"}' | node ~/.claude/hud/statusline.mjs
    ```
 
 Print it as a short block:
 
 ```
 HUD Status:
-- Link:     ✅ linked → <plugin>/statusline/statusline.mjs
+- Launcher: ✅ current
 - Settings: ✅ configured
 - Node:     ✅ v22.11.0
-- Script:   ✅ parses
+- Render:   ✅ renders
 ```
 
 ## `remove`
@@ -109,4 +109,4 @@ Line 1 renders even when the transcript cannot be parsed — the two are handled
 ## Environment variables
 
 - `CLAUDE_CONFIG_DIR` — Claude's config directory (default `~/.claude`). Honour it in every path this skill touches.
-- `CLAUDE_PLUGIN_ROOT` — set by Claude Code to this plugin's root. It is what makes the symlink target correct across installs; never hardcode a path into the plugin cache.
+- `CLAUDE_PLUGIN_ROOT` — set by Claude Code to this plugin's root. `setup` copies the launcher from there; never hardcode a path into the plugin cache.
