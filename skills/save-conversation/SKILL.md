@@ -12,7 +12,7 @@ model: opus
 
   This port is NOT a faithful copy. Changes from upstream:
     1. Removed the monthly Korean-to-English prompt-rewrite log (the user
-       tracks those globally via ~/.claude/english-learning/log.md — no
+       tracks those globally via ~/.local/share/english-learning/log.md — no
        need to duplicate per-project).
     2. Template is English-only (field labels, section headers). Content
        still written in the language of the conversation.
