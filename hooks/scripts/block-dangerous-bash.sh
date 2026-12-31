@@ -33,40 +33,11 @@ if echo "$COMMAND" | grep -qiE 'eval\s+.*rm\s+-(rf|fr|r)\b'; then
 fi
 
 # ─────────────────────────────────────────────
-# 2. 프로젝트 외부 rm -rf 차단
+# 2-3. 프로젝트 외부 재귀 삭제, 위험한 시스템 경로 삭제 차단
+#      옵션과 대상을 단어 단위로 읽는다. 0/2 가 아닌 종료 코드도 그대로 넘겨
+#      onFailure: block 이 막게 한다.
 # ─────────────────────────────────────────────
-if echo "$COMMAND" | grep -qE 'rm\s+-(rf|fr|r)\b' || echo "$COMMAND" | grep -qE 'rm\s+(-[a-zA-Z]+\s+)+.*-[a-zA-Z]*r'; then
-  PROJECT_DIR=$(pwd)
-  BLOCKED=false
-  TARGETS=$(echo "$COMMAND" | sed -E 's/^.*rm\s+(-[a-zA-Z]+\s+)+//' | tr ' ' '\n')
-  while IFS= read -r TARGET; do
-    [ -z "$TARGET" ] && continue
-    TARGET=$(echo "$TARGET" | sed -E "s/^['\"]|['\"]$//g")
-    [ -z "$TARGET" ] && continue
-    if [[ "$TARGET" = /* ]]; then
-      ABS_PATH="$TARGET"
-    else
-      ABS_PATH="$PROJECT_DIR/$TARGET"
-    fi
-    ABS_PATH=$(python3 -c "import os,sys; print(os.path.normpath(sys.argv[1]))" "$ABS_PATH")
-    if [[ "$ABS_PATH" != "$PROJECT_DIR"/* ]]; then
-      BLOCKED=true
-      break
-    fi
-  done <<< "$TARGETS"
-  if $BLOCKED; then
-    echo "BLOCKED: rm -rf outside project directory ($ABS_PATH not under $PROJECT_DIR)" >&2
-    exit 2
-  fi
-fi
-
-# ─────────────────────────────────────────────
-# 3. 위험한 시스템 경로 삭제 차단
-# ─────────────────────────────────────────────
-if echo "$COMMAND" | grep -qE 'rm\s+.*(/|~|/etc|/usr|/var|/System|/Applications|/Library|\$HOME)\s*$'; then
-  echo "BLOCKED: Deletion targeting critical system path" >&2
-  exit 2
-fi
+printf '%s' "$COMMAND" | python3 -I "$(dirname "${BASH_SOURCE[0]}")/check-rm-targets.py" || exit $?
 
 # ─────────────────────────────────────────────
 # 4. 원격 스크립트 파이프 실행 차단
