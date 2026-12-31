@@ -49,7 +49,6 @@ SOFTWARE.
 | `skills/claude-backup/scripts/backup.sh` | Near-verbatim; added `.cache.json` to the exclude list and per-project `memory/` copying |
 | `skills/claude-backup/scripts/list-backups.sh` | Verbatim except a corrected header comment (said `~/.claude/backups/`, code reads `~/.claude-backup/`) |
 | `skills/claude-backup/scripts/restore.sh` | Verbatim copy |
-| `skills/save-conversation/SKILL.md` | Restructured port; English-only template, elapsed-time tracking added, monthly prompt log removed |
 | `skills/handoff/SKILL.md` | Near-verbatim port; frontmatter adjusted, git-root `pwd` fallback added, confirmation message switched to English |
 | `skills/catchup/SKILL.md` | Near-verbatim port; frontmatter adjusted (Write/Edit deliberately withheld so the skill can only report), git-root fallback and filename-safe handoff lookup added |
 | `skills/tdd-team/SKILL.md` | Port with local additions; frontmatter adjusted, Red/Green/Refactor orchestration preserved. Setup steps 1–3 (environment table, mode selection, testability) are the author's own work, not derived from upstream |

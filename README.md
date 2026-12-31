@@ -81,14 +81,18 @@ the agent timers only advance when a message lands.
 | `/joo-on-claude:code-explore [target]` | Deep dive into structure, dependencies, and tests via 3–5 parallel Explores (writes `code-<slug>-<ts>.md`) |
 | `/joo-on-claude:merge-permissions [apply]` | Merge `settings.local.json` into `~/.claude/settings.json` (dry-run by default; warns on widening; auto-backup; deny rules are union-only) |
 | `/joo-on-claude:claude-backup [backup\|list\|restore]` | Snapshot `~/.claude/` to `~/.claude-backup/claude-<ts>/` (sibling dir — survives a reinstall). Strict allowlist that also keeps each project's auto memory; caches, transcripts, session state and bot tokens excluded. Restore is dry-run by default and additive. |
-| `save-conversation` | Save a conversation summary to `conv-logs/YYYYMM/DD/conv-TS.md`. Per-session incremental saves, records elapsed time between saves, English template. Triggers: "save conv", "대화 저장", etc. |
+| `journal` | Add an entry to `docs/journal/YYYY-MM-DD.md` at the end of each step that has something `git log` does not show: decisions (user or AI), rejected alternatives, corrections, unchecked results, things learned. Runs on its own in projects that have a `docs/journal/` directory; say "일지 시작" to start one. Idea from the journal in Toby Lee's [tstack](https://github.com/tobyilee/tstack). |
 | `handoff` | Write a forward-looking brief for the next session to `.claude/reports/handoff/handoff-TS.md` — Key Decisions, Traps to Avoid, line-numbered file refs, status-form Open Work, ~2K token budget. Triggers: "handoff", "세션 인계", etc. |
 | `catchup` | Resume from the newest handoff — Read-verifies every referenced file (✅Confirmed / ⚠️Shifted / ❌Missing / ❓Ambiguous), cross-checks `git status` / `git log`, then **stops** for instruction. Triggers: "catchup", "이어서 작업", etc. |
 | `tdd-team` | 3-agent Red-Green-Refactor TDD orchestration. Picks a mode first (New Feature / Bug Fix / Characterization / Refactoring — the last two skip RED), detects the test command, flags untestable targets, then runs sequential agent calls with user checkpoints. Triggers: "start TDD", "TDD 시작", "test first", etc. |
 
+## Journal Hook
+
+`journal-reminder.sh` runs on `SessionStart`. In a project that has a `docs/journal/` directory, it tells Claude to write a journal entry at the end of each step. It only adds context and never blocks anything.
+
 ## Safety Hooks
 
-Two hooks are registered automatically when the plugin is installed, both on `PreToolUse`.
+Two safety hooks are registered automatically when the plugin is installed, both on `PreToolUse`.
 
 | Hook | Event / Matcher | Role |
 |------|-----------------|------|
@@ -97,7 +101,7 @@ Two hooks are registered automatically when the plugin is installed, both on `Pr
 
 ### When a hook itself fails
 
-Both hooks set `"onFailure": "block"`, so if one cannot start, times out, or exits with anything other than 0 or 2, the tool call is blocked instead of going through unchecked. This requires Claude Code 2.1.295 or later.
+Both safety hooks set `"onFailure": "block"`, so if one cannot start, times out, or exits with anything other than 0 or 2, the tool call is blocked instead of going through unchecked. This requires Claude Code 2.1.295 or later.
 
 If a hook breaks, Claude's `Bash` or `Write`/`Edit` calls (whichever that hook guards) stay blocked until it is fixed. To recover, run `claude plugin disable joo-on-claude@joo-on-claude` in your own terminal, restart Claude Code, and re-enable the plugin after fixing it. While it is disabled, neither hook protects you.
 

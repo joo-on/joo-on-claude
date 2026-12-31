@@ -19,8 +19,7 @@ model: opus
        modify the repository. The permission list is the enforcement.
     3. `git rev-parse --show-toplevel` now falls back to `pwd`.
     4. Latest-handoff lookup switched from `ls -1t <glob>` to a
-       `find -print0 | xargs -0 ls -t` pipeline, matching the lookup style
-       used by save-conversation in this plugin and tolerating a missing
+       `find -print0 | xargs -0 ls -t` pipeline, tolerating a missing
        handoff directory without a shell glob error.
 
   Intentionally preserved:

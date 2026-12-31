@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Write a forward-looking handoff document that prepares the NEXT Claude Code session to pick up where this one stops. Generates a compact markdown file (~2K tokens) under `.claude/reports/handoff/` with Summary, Key Decisions, Traps to Avoid, Working Agreements, Relevant Files (with line numbers), Open Work (status-form only, never imperative), and a Prompt for New Chat that includes a verification instruction. Trigger on "handoff", "hand off", "세션 인계", "인계 문서", "다음 세션으로 넘겨", "end-of-session handoff", "session handoff", "세션 종료 전에 정리해", "handoff 문서 만들어", "handoff 써줘", "write a handoff", "prepare next session", "세션 넘기기 전에", "핸드오프". Also trigger when the user is about to run /clear, close the terminal, end the day, or says something like "let's wrap up this session", "세션 끝내기 전에 정리하자". Do NOT trigger for save-conversation (a retrospective transcript log, not a forward-looking handoff), git commit messages, PRD writing, or CLAUDE.md updates.
+description: Write a forward-looking handoff document that prepares the NEXT Claude Code session to pick up where this one stops. Generates a compact markdown file (~2K tokens) under `.claude/reports/handoff/` with Summary, Key Decisions, Traps to Avoid, Working Agreements, Relevant Files (with line numbers), Open Work (status-form only, never imperative), and a Prompt for New Chat that includes a verification instruction. Trigger on "handoff", "hand off", "세션 인계", "인계 문서", "다음 세션으로 넘겨", "end-of-session handoff", "session handoff", "세션 종료 전에 정리해", "handoff 문서 만들어", "handoff 써줘", "write a handoff", "prepare next session", "세션 넘기기 전에", "핸드오프". Also trigger when the user is about to run /clear, close the terminal, end the day, or says something like "let's wrap up this session", "세션 끝내기 전에 정리하자". Do NOT trigger for journal (a retrospective work log, not a forward-looking handoff), git commit messages, PRD writing, or CLAUDE.md updates.
 allowed-tools: Read, Write, Glob, Grep, Bash(git:*), Bash(mkdir:*), Bash(date:*)
 model: opus
 ---
@@ -150,7 +150,7 @@ Then show the first 20–30 lines so they can spot-check the Summary / Key Decis
 
 - **Do not auto-commit the handoff.** Whether `.claude/reports/` is gitignored or not is the user's call; some users commit handoffs to share across machines, others don't. The skill just writes the file.
 - **Multiple handoffs per day are fine.** The timestamp suffix means you can run this at every milestone. `catchup` picks the newest by mtime.
-- **This is not the same as `save-conversation`.** `save-conversation` is a retrospective transcript log of what was discussed. `handoff` is forward-looking: it's what the next session needs to know to continue. Both can coexist in the same session.
+- **This is not the same as `journal`.** `journal` is a retrospective record of each finished step. `handoff` is forward-looking: it's what the next session needs to know to continue. Both can coexist in the same session.
 - **When the session produced no real output** (e.g. pure exploration that found nothing actionable), still write a handoff — the "Traps to Avoid" section is where negative results earn their keep.
 
 ## Background
