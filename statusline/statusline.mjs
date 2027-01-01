@@ -104,10 +104,7 @@ function untilReset(resetsAt) {
 }
 
 /**
- * Rate limit — 5시간 창과 7일 창을 함께 표시한다.
- *
- * 리셋 카운트다운은 둘 중 더 많이 소진된 쪽에만 붙인다. 양쪽 모두에 붙이면
- * 줄만 길어지고, 정작 급한 창이 어느 쪽인지 읽기 어려워진다.
+ * Rate limit — 5시간 창과 7일 창을 각각의 리셋 카운트다운과 함께 표시한다.
  */
 function renderRateLimits(rateLimits) {
   if (!rateLimits) return '';
@@ -119,13 +116,9 @@ function renderRateLimits(rateLimits) {
 
   if (windows.length === 0) return '';
 
-  const worst = windows.reduce((a, b) =>
-    b.data.used_percentage > a.data.used_percentage ? b : a);
-
   const rendered = windows.map(w => {
     const pct = Math.round(w.data.used_percentage);
-    const countdown = w === worst ? untilReset(w.data.resets_at) : '';
-    return `${usageColor(pct)}${w.label} ${pct}%${countdown}${RESET}`;
+    return `${usageColor(pct)}${w.label} ${pct}%${untilReset(w.data.resets_at)}${RESET}`;
   });
 
   return `${DIM}⚡${RESET}${rendered.join(' ')}`;

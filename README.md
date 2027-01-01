@@ -15,7 +15,7 @@ sliding around as activity changes. Each stays in the 60-character range.
 
 ```
 ~/w/mac-cfg (main) [Opus 5 (1M)·xhigh] expl ▓▓▓▓░░░░░░ 42% 14:30
-up 3h | $18.80 | +1204/-318 | ⚡5h 100%(1h37m) 7d 41% | cache:91%
+up 3h | $18.80 | +1204/-318 | ⚡5h 100%(1h37m) 7d 41%(2d7h) | cache:91%
 tool:Read | agents:2[explore(45s),plan(2m)] | skill:handoff | 3/7
 ```
 
@@ -31,8 +31,8 @@ tool:Read | agents:2[explore(45s),plan(2m)] | skill:handoff | 3/7
 
 Two fields are worth reacting to.
 
-The rate-limit countdown attaches to whichever window is more consumed, so
-`⚡5h 100%(1h37m)` in red means that window is spent and says when it returns.
+Both rate-limit windows show the time left until they reset, so `⚡5h 100%(1h37m)`
+in red means that window is spent and says when it returns.
 
 The prompt cache has three states, and the warning ones carry their price:
 
